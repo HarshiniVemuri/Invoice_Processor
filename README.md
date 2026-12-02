@@ -59,7 +59,7 @@ Create a `.env` file in the project root:
 
 ```dotenv
 GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Verify the key and model:
@@ -69,6 +69,7 @@ python check_key.py
 ```
 
 You can also set the API key as an environment variable.
+On Render, add `GEMINI_API_KEY` and `GEMINI_MODEL` in the service's **Environment** settings; a local `.env` file is not deployed with the app. Restart or redeploy after changing either setting.
 
 ## Running the Application
 
@@ -158,7 +159,7 @@ uploads/                     Uploaded invoice files
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | None | Google Gemini API key |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model used for extraction |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model used for extraction |
 | `DEMO_OFFLINE` | `0` | Set to `1` to use built-in demo extraction |
 | `DEMO_PASSWORD` | `vemuri` | Login password |
 | `SESSION_SECRET` | `dev-secret-change-me` | Signed-session secret |

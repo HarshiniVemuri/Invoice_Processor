@@ -10,7 +10,7 @@ def _load_env():
                 k, v = line.split("=", 1); os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
 _load_env()
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 MIME = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 CONF_FIELDS = ["vendor_name", "vendor_gstin", "invoice_no", "date", "po_ref", "total", "bank_account"]
