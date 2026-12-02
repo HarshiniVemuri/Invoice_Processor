@@ -1,0 +1,23 @@
+Test invoice suite 2
+====================
+
+01_happy_path.pdf | expected: approved | Standard invoice; upload with the matching vendor account.
+02_perfect_acme.pdf | expected: approved | Fresh PO and exact match.
+03_perfect_nova.pdf | expected: approved | Fresh PO and exact match.
+04_bank_account_changed.pdf | expected: review | Bank account differs; Admin approval is required before payment.
+05_partial_delivery.pdf | expected: rejected | Invoice bills 100 units although only 80 were received.
+06_late_delivery.pdf | expected: review | Late delivery; reviewer sees the suggested penalty.
+07_rupee_tolerance_cap.pdf | expected: review | Small overage exceeds the rupee auto-approval cap.
+08_over_review_limit.pdf | expected: rejected | Overage exceeds the review tolerance.
+09_missing_invoice_number.pdf | expected: rejected | Required invoice number is absent.
+10_blurry_low_confidence.pdf | expected: reupload | Simulated low read confidence; ask vendor for a clearer copy.
+11_unapproved_vendor.pdf | expected: rejected | Vendor is not on the approved list.
+12_lookalike_vendor.pdf | expected: review | Vendor name resembles an approved supplier but is not an exact match.
+13_po_owned_by_another_vendor.pdf | expected: review | PO belongs to a different approved vendor.
+14_closed_po.pdf | expected: rejected | PO is closed.
+15_unknown_po.pdf | expected: rejected | PO number does not exist.
+16_totals_mismatch.pdf | expected: rejected | Line subtotal and invoice total do not reconcile.
+17_wrong_bill_to.pdf | expected: review | Bill-to entity does not match the buyer.
+18_exact_duplicate.pdf | expected: rejected | Upload 01_happy_path.pdf first; this repeats its vendor, number, date and total.
+19_eleven_invoices_on_po.pdf | expected: review | Seed 10 active invoices for Beta Supplies on PO 7790 before upload.
+20_wrong_vendor_uploader.pdf | expected: review | Upload while signed in as Acme (V1), although this invoice is from Beta (V2).
