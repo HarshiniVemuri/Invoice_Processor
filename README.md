@@ -51,7 +51,7 @@ python -m pip install -r requirements.txt
 python -m pip install reportlab pillow
 ```
 
-The `reportlab` and `pillow` packages are needed only to generate the included demo invoice PDFs and images.
+The `reportlab` and `pillow` packages support generating the demo invoices and loading the built-in scenarios in offline mode.
 
 ## Gemini Configuration
 
@@ -83,14 +83,14 @@ The server initializes `app.db` automatically and restores demo vendors, POs, GR
 
 ## Offline Demo Mode
 
-To run without Gemini:
+To run without Gemini (for the included demo invoice filenames only):
 
 ```powershell
 $env:DEMO_OFFLINE="1"
 uvicorn app:app --reload
 ```
 
-Offline mode recognizes the filenames in the `test invoices` and can be used for the built-in demo scenarios. The normal Gemini extraction path is used when `DEMO_OFFLINE` is not set.
+Offline mode recognizes the filenames in the `test invoices` and can be used for the built-in demo scenarios. For Gemini processing, make sure `DEMO_OFFLINE` is unset or set to `0`. On Render, remove `DEMO_OFFLINE` from the service environment if it is set.
 
 ## Demo Test Invoices
 

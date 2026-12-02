@@ -47,7 +47,13 @@ def ask(parts, key=None):
     if not key: raise ReadError("GEMINI_API_KEY is not set (put it in the .env file)")
     body = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
     for attempt in range(2):
-        r = requests.post(URL.format(MODEL), headers={"x-goog-api-key": key}, json=body, timeout=90)
+        try:
+            r = requests.post(URL.format(MODEL), headers={"x-goog-api-key": key}, json=body, timeout=90)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            if attempt == 0:
+                time.sleep(4)
+                continue
+            raise ReadError(f"Could not connect to Gemini after retrying: {e}") from e
         if r.status_code in (429, 503) and attempt == 0: time.sleep(4); continue
         break
     if r.status_code != 200: raise ReadError(f"Gemini returned {r.status_code}: {r.text[:300]}")

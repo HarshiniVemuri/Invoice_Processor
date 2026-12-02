@@ -1,5 +1,5 @@
 """Vemuri H web app. Stage 3: logins, database, vendor portal, background invoice processing."""
-import json, os, pathlib, sqlite3, threading, time, uuid
+import json, os, pathlib, sqlite3, threading, time, traceback, uuid
 from datetime import datetime
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -75,9 +75,12 @@ def process(inv_id):
     row = q("SELECT * FROM invoices WHERE id=?", (inv_id,), one=True)
     live = [dict(stage=s, status="pending", detail="") for s in STAGES]; live[0]["status"] = "running"; setlive(inv_id, live)
     try:
+        mode = "offline" if OFFLINE else f"Gemini ({reader.MODEL})"
+        print(f"Invoice {inv_id}: processing started in {mode} mode", flush=True)
         t = time.time()
         inv = offline_extract(row["filename"]) if OFFLINE else reader.extract_file(row["path"])
         read_s = round(time.time() - t, 1)
+        print(f"Invoice {inv_id}: extraction completed in {read_s}s", flush=True)
         res = engine.evaluate(inv, ctx(row["vendor_id"])); res["read_seconds"] = read_s
         by = {}
         for c in res["checks"]: by.setdefault(c["stage"], []).append(c)
@@ -97,7 +100,10 @@ def process(inv_id):
            json.dumps(inv["lines"]), json.dumps(inv), json.dumps(res), inv_id), write=True)
         if res["outcome"] == "rejected" and any(c["status"] == "fail" and c["name"] not in NOT_COUNTED for c in res["checks"]): bump(row["vendor_id"])
         audit("system", "processed", inv_id, f"{res['outcome']} | {res['risk']} | {res['summary'][:200]}")
+        print(f"Invoice {inv_id}: processing completed with outcome {res['outcome']}", flush=True)
     except Exception as e:
+        print(f"Invoice {inv_id}: processing failed: {e}", flush=True)
+        traceback.print_exc()
         for l in live:
             if l["status"] == "running": l.update(status="fail", detail=str(e)[:200])
         setlive(inv_id, live)
